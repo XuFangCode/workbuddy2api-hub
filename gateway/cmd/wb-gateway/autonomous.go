@@ -438,6 +438,11 @@ func runDisk(ctx context.Context, args []string, output io.Writer) (result error
 		}
 		upgrading = false
 	}
+	if g.panel != nil {
+		done := make(chan struct{})
+		go func() { defer close(done); g.syncRestrictions(c) }()
+		defer func() { cancel(); <-done }()
+	}
 	stopped := make(chan struct{})
 	go func() { defer close(stopped); w.watch(c) }()
 	defer func() { cancel(); <-stopped }()
