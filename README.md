@@ -207,6 +207,11 @@ python -X utf8 tests/run_all.py
 
 ---
 
+### Unreleased
+
+- 新导航的外观菜单新增「黑白布局」，调整登录页、总览、账号工具栏和移动端排版。默认关闭，选择仅保存在当前浏览器。再次点击即可恢复原布局，切换时页面会重新加载。
+- The appearance menu in the new navigation now offers a **Monochrome layout** for sign-in, the overview, account tools and mobile screens. It is off by default and saved in this browser only. Toggle it again to restore the original layout. Switching reloads the page.
+
 ## 六、致谢与免责声明
 
 本项目在协议逆向、风控规避与工程化过程中参考并致谢以下开源项目（排名不分先后）：

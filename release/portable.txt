@@ -228,6 +228,8 @@ wb_webgateway/providers/local_http.py
 wb_webgateway/providers/workbuddy.py
 
 web/go-policies.js
+web/ink.css
+web/ink.js
 web/kernel.css
 web/kernel.html
 web/kernel.js

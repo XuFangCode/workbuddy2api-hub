@@ -43,6 +43,15 @@ const PANEL_REMEMBER_KEY = 'wb-proxy-panel-remember';
   if(next && typeof document !== 'undefined' && document.documentElement) document.documentElement.setAttribute('data-ui', 'next');
 })();
 </script>
+<script id="inkPreference">
+// Apply the opt-in layout before first paint. Classic mode always wins.
+try {
+  if (window.__NEXT_UI__ && localStorage.getItem('wb-ink') === '1') {
+    document.documentElement.setAttribute('data-ink', '');
+    window.__INK_UI__ = true;
+  }
+} catch (_) { /* Storage may be disabled. */ }
+</script>
 <style>
 :root{
   /* 对比度增强 v2（2026-10-15）：信号元素进一步推强。
@@ -938,6 +947,7 @@ html[data-ui="next"] #headerViewPill{display:none!important}
 }
 .theme-dropdown.open{display:block;animation:themePop .12s cubic-bezier(0,0,.2,1)}
 @keyframes themePop{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:scale(1) translateY(0)}}
+#inkLayoutOption[hidden]{display:none!important}
 .theme-option{
   width:100%;display:flex;align-items:center;gap:8px;padding:7px 10px;
   border-radius:6px;border:none;background:transparent;color:var(--fg);
@@ -2547,6 +2557,25 @@ if(!window.__NEXT_UI__ && defaultConsoleLayout) {
   var ATTRS = ['title', 'placeholder', 'aria-label', 'data-label', 'alt'];
   var SKIP = {SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1};
   var DICT = {
+    "黑白布局": "Monochrome layout",
+    "无法保存布局偏好，请允许浏览器使用本地存储。": "Allow browser storage to save your layout preference.",
+    "切换布局会重新加载页面，未保存的修改将丢失。继续吗？": "Changing the layout reloads the page and discards unsaved edits. Continue?",
+    "登录控制台": "Sign in to the console",
+    "登录": "Sign in",
+    "显示密码": "Show password",
+    "隐藏密码": "Hide password",
+    "网关在线": "Gateway online",
+    "等待连接": "Waiting for connection",
+    "网关总览": "Gateway overview",
+    "复制接口地址": "Copy base URL",
+    "已复制接口地址": "Base URL copied",
+    "复制失败，请在接入页查看接口地址": "Copy failed. Find the base URL under API access.",
+    "出口详情": "Route details",
+    "筛选": "Filters",
+    "显示设置": "Display",
+    "更多工具": "More tools",
+    "暂无用量数据": "No usage data yet",
+    "并发上限": "Concurrency limit",
     "Python 运行模式": "Python runtime",
     "智能自动（推荐）": "Automatic (recommended)",
     "节能模式": "Power saver",
@@ -5350,6 +5379,28 @@ if(!window.__NEXT_UI__ && defaultConsoleLayout) {
     "（不限制）": "(Unlimited)"
   };
   var HANT_PHRASES = {
+    "黑白布局": "黑白版面",
+    "无法保存布局偏好，请允许浏览器使用本地存储。": "無法儲存版面偏好，請允許瀏覽器使用本機儲存空間。",
+    "切换布局会重新加载页面，未保存的修改将丢失。继续吗？": "切換版面會重新載入頁面，未儲存的修改將遺失。繼續嗎？",
+    "登录控制台": "登入控制台",
+    "登录": "登入",
+    "面板密码": "面板密碼",
+    "显示密码": "顯示密碼",
+    "隐藏密码": "隱藏密碼",
+    "控制台": "控制台",
+    "网关在线": "閘道線上",
+    "等待连接": "等待連線",
+    "网关总览": "閘道總覽",
+    "复制接口地址": "複製 API 網址",
+    "已复制接口地址": "已複製 API 網址",
+    "复制失败，请在接入页查看接口地址": "複製失敗，請在接入頁查看 API 網址",
+    "出口详情": "出口詳情",
+    "筛选": "篩選",
+    "显示设置": "顯示設定",
+    "添加账号": "新增帳號",
+    "更多工具": "更多工具",
+    "暂无用量数据": "尚無用量資料",
+    "并发上限": "並行上限",
     "Python 运行模式": "Python 執行模式",
     "智能自动（推荐）": "智慧自動（建議）",
     "节能模式": "節能模式",
@@ -11846,6 +11897,9 @@ html[data-ui="next"] #pageSettings .next-settings-group.active .next-settings-gr
   }
 }
 </style>
+<style>
+<!--wb-panel:ink.css-->
+</style>
 </head>
 <body>
 <header>
@@ -11923,6 +11977,10 @@ html[data-ui="next"] #pageSettings .next-settings-group.active .next-settings-gr
           <button type="button" class="theme-option" data-theme-style-option="miuix" onclick="selectStyle('miuix', event)" role="menuitem">MiuiX</button>
         </div>
         <div class="theme-sep" role="separator"></div>
+        <button id="inkLayoutOption" type="button" class="theme-option" role="menuitemcheckbox" aria-checked="false" hidden>
+          <span class="theme-opt-text">黑白布局</span>
+          <svg class="theme-opt-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
         <button type="button" class="theme-option" id="nextLayoutOption" onclick="toggleNextLayout()" role="menuitem">返回传统布局</button>
         <button type="button" class="theme-option" id="consoleLayoutOption" onclick="toggleConsoleLayout(event)" role="menuitemcheckbox" aria-checked="false">控制台布局</button>
         <div class="theme-sep" role="separator"></div>
@@ -13389,6 +13447,7 @@ html[data-ui="next"] #pageSettings .next-settings-group.active .next-settings-gr
       <div class="pbody">
         <div class="chartbox">
           <canvas id="seriesCanvas" height="176"></canvas>
+          <span id="inkNoSeries" hidden>暂无用量数据</span>
           <div class="tooltip" id="seriesTip"></div>
         </div>
         <div class="legend" id="seriesLegend" style="margin-top:7px"></div>
@@ -23260,6 +23319,9 @@ function renderAccounts(){
   if(!box) return;
   const currentView = (window.VIEW_REALM || "intl");
   let list = accountsInView();
+  if (window.__INK_UI__) {
+    document.getElementById('workbuddyAccountsSection').classList.toggle('ink-empty', !list.length);
+  }
   if(POOL_FILTER !== 'all'){
     list = list.filter(a => String(a.poolScope || 'text') === POOL_FILTER);
   }
@@ -25491,12 +25553,12 @@ async function refreshInner(gen, polled){
       '<div class="v-row"><span class="v-label">国内</span><span class="v-num" style="color:var(--accent2)">' + fmt(cnRemain) + '</span></div>' +
     '</div>';
 
-  const succStr = (perf.success_rate_pct != null ? pct(perf.success_rate_pct) : '100.0%');
+  const succStr = (window.__INK_UI__ && Number(t.requests) === 0) ? '—' : (perf.success_rate_pct != null ? pct(perf.success_rate_pct) : '100.0%');
   if(t.usd_cny) costUsdRate = Number(t.usd_cny) || costUsdRate;
 
   // 这几张卡的数字都按当前视图区域取（/usage 等接口带 realm），标题带上区域，
   // 免得把国际版的用量看成全局的。
-  const realmTag = '（' + (typeof realmLabel === 'function' ? realmLabel(window.VIEW_REALM || 'intl') : (window.VIEW_REALM === 'cn' ? '国内版' : '国际版')) + '）';
+  const realmTag = window.__INK_UI__ ? '' : '（' + (typeof realmLabel === 'function' ? realmLabel(window.VIEW_REALM || 'intl') : (window.VIEW_REALM === 'cn' ? '国内版' : '国际版')) + '）';
   const estValueCard = (PRICING_ON && t.cost_cny != null)
     ? card('估算价值' + realmTag, fmtCostBoth(t.cost_cny, 'inherit'), '', '')
     : '';
@@ -25798,7 +25860,9 @@ function renderRecentView(){
   }
   renderRecentTimings(rows);
   const box = document.getElementById('recent');
-  if(!rows.length){
+  if(!rows.length && !q && !serverCount && window.__INK_UI__){
+    box.innerHTML = '<div class="ink-blank">暂无请求记录</div>';
+  } else if(!rows.length){
     box.innerHTML = '<div class="console-filter-empty"><span>当前页没有符合筛选条件的请求</span><button type="button" class="sec mini" onclick="clearRecentFilters()">清除筛选</button></div>';
   } else {
     box.innerHTML = RECENT_RENDER.buildTable(rows);
@@ -26034,7 +26098,7 @@ function panelNeedsLogin(){
   const input = document.getElementById('panelPwdInput');
   if(input){
     input.disabled = false;
-    input.focus();
+    if (!window.__INK_UI__ || !window.matchMedia('(pointer: coarse)').matches) input.focus();
   }
 }
 
@@ -26113,7 +26177,7 @@ async function submitPanelLogin(){
     panelStoreToken(data.token || '', remember);
     if(input) input.value = '';
     panelHideGate();
-    toast('已进入面板', 'ok');
+    if (!window.__INK_UI__) toast('已进入面板', 'ok');
     if(data.using_default_password){
       toast('当前是默认密码 admin，建议到「设置」里修改', 'warn');
     }
@@ -35521,20 +35585,26 @@ function renderKpis(){
     ['思考', w.reasoning_tokens, 'var(--gold)'],
   ];
   const tot = parts.reduce((s,x)=>s+(x[1]||0),0) || 1;
-  $('kTokensFlow').innerHTML = parts.map(([n,v,c]) =>
+  const visibleParts = window.__INK_UI__ ? parts.filter(([, value]) => value > 0) : parts;
+  $('kTokensFlow').innerHTML = visibleParts.map(([n,v,c]) =>
     `<i style="width:${Math.max(1.5,(v||0)/tot*100)}%;background:${c}" title="${n} ${fmtCompact(v)}"></i>`).join('');
 
   // ② 请求
   const okRate = w.requests ? (w.requests - w.errors) / w.requests * 100 : 100;
+  const emptyRate = window.__INK_UI__ && !w.requests;
   $('kReqs').innerHTML = `${numSpan(w.requests)}<small>次</small>`;
   $('kReqsSub').innerHTML = subItems([
     [`失败 <b>${numSpan(w.errors)}</b>`,
-     `成功率 <span class="${okRate>=99?'ratio-ok':(okRate>=95?'ratio-gold':'ratio-bad')}"><b>${fmtPct(okRate)}</b></span>`],
+     `成功率 <span class="${okRate>=99?'ratio-ok':(okRate>=95?'ratio-gold':'ratio-bad')}"><b>${emptyRate ? "—" : fmtPct(okRate)}</b></span>`],
   ]);
 
   // ⑥′ 环形成功率卡
   const ringEl = $('ringSuccess');
-  if (ringEl && w.requests){
+  if (ringEl && emptyRate) {
+    ringEl.style.setProperty('--p', '0');
+    $('ringPct').textContent = '—';
+    $('kSuccessSub').textContent = '暂无请求记录';
+  } else if (ringEl && w.requests){
     const p = Math.max(0, Math.min(100, okRate));
     ringEl.style.setProperty('--p', p.toFixed(1));
     $('ringPct').textContent = p >= 99.95 ? '100%' : p.toFixed(1) + '%';
@@ -35623,12 +35693,22 @@ function drawSeries(){
   const padL = 62, padR = 18, padT = 16, padB = 30;
   const iw = W - padL - padR, ih = H - padT - padB;
   const vals = series.map(b => metricValue(b, metric, step));
+  if (window.__INK_UI__) {
+    const empty = !series.some((row, i) => row.requests || row.errors || vals[i]);
+    $('inkNoSeries').hidden = !empty;
+    if (empty) {
+      seriesLayout = null;
+      tip.style.opacity = 0;
+      $('seriesLegend').replaceChildren();
+      return;
+    }
+  }
   const maxV = Math.max(1, ...vals);
   const dim = seriesColor('--dim'), dim2 = seriesColor('--dim2'), line = seriesColor('--line');
   const barC = seriesColor('--chart-bar'), lineC = seriesColor('--chart-line');
 
   // y 网格
-  const nGrid = 4;
+  const nGrid = window.__INK_UI__ ? Math.min(4, Math.max(1, Math.floor(maxV))) : 4;
   ctx.font = '10.5px ' + getComputedStyle(document.body).fontFamily;
   ctx.fillStyle = dim2; ctx.textBaseline = 'middle';
   for (let g = 0; g <= nGrid; g++){
@@ -35670,6 +35750,7 @@ function drawSeries(){
   if (metric === 'requests'){ lineVals = series.map(b => b.errors || 0); lineLabel = '失败数'; }
   if (lineVals){
     lineMax = Math.max(1, ...lineVals);
+    if (window.__INK_UI__) ctx.setLineDash([5, 3]);
     ctx.strokeStyle = lineC; ctx.lineWidth = 1.6; ctx.globalAlpha = .9;
     ctx.beginPath();
     for (let i = 0; i < n; i++){
@@ -35678,6 +35759,7 @@ function drawSeries(){
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
     ctx.stroke(); ctx.globalAlpha = 1;
+    if (window.__INK_UI__) ctx.setLineDash([]);
   }
 
   // x 轴标签：均匀取 6 个
@@ -37643,7 +37725,7 @@ if (typeof SORT_DENY_TABLES !== 'undefined' && SORT_DENY_TABLES && SORT_DENY_TAB
   var liveStripEl = document.getElementById('liveStrip');
   var nextTopbarEl = document.getElementById('nextTopbar');
   if(liveStripEl && nextTopbarEl && actions && liveStripEl.parentNode !== nextTopbarEl){
-    nextTopbarEl.insertBefore(liveStripEl, actions);
+    if (!window.__INK_UI__) nextTopbarEl.insertBefore(liveStripEl, actions);
   }
 
   /* 调度器属于自动化页，不再占着总览的汇总卡。 */
@@ -40033,6 +40115,12 @@ function groupLogAlerts(entries){
     const number = value => Number.isSafeInteger(value) && value >= 0 ? fmt(value) : '—';
     el(prefix+'Rpm').textContent = number(data && data.rpm);
     el(prefix+'Tpm').textContent = number(data && data.tpm);
+    if (prefix === 'live' && window.__INK_UI__) {
+      const chats = el('liveChats');
+      chats.title = data ? '并发上限 ' + number(data.chat_limit) : '';
+      chats.textContent = number(data && data.active_chats);
+      return;
+    }
     el(prefix+'Chats').textContent = data ? number(data.active_chats)+' / '+number(data.chat_limit) : '—';
   }
   // Reuse the dashboard refresh loop. The process counters don't depend on the selected realm.
@@ -41126,6 +41214,9 @@ function quickMatches(items, query){
 <!--wb-panel:selftest.js-->
 <!--wb-panel:go-policies.js-->
 <!--wb-panel:kernel.js-->
+</script>
+<script>
+<!--wb-panel:ink.js-->
 </script>
 </body>
 </html>
